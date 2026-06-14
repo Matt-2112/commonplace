@@ -1,9 +1,9 @@
-import { createTRPCRouter } from "./trpc.js";
-import { entriesRouter } from "./routers/entries.js";
-import { collectionsRouter } from "./routers/collections.js";
-import { dashboardRouter } from "./routers/dashboard.js";
-import { usersRouter } from "./routers/users.js";
-import { socialRouter } from "./routers/social.js";
+import { createTRPCRouter } from "./trpc";
+import { entriesRouter } from "./routers/entries";
+import { collectionsRouter } from "./routers/collections";
+import { dashboardRouter } from "./routers/dashboard";
+import { usersRouter } from "./routers/users";
+import { socialRouter } from "./routers/social";
 
 export const appRouter = createTRPCRouter({
   entries: entriesRouter,

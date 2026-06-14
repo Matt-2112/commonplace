@@ -1,4 +1,4 @@
-import { createTRPCRouter, protectedProcedure } from "../trpc.js";
+import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { saveDashboardLayoutSchema, type DashboardLayout } from "@commonplace/validators/dashboard";
 import { randomUUID } from "crypto";
 

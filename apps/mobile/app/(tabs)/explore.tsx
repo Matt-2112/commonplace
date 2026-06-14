@@ -31,7 +31,7 @@ export default function ExploreScreen() {
               </Text>
             ) : null}
             <Text className="text-xs text-gray-400 mt-1">
-              {item._count.entries} entries · {item._count.followers} followers
+              {item.entryCount} entries · {item.followerCount} followers
             </Text>
           </View>
         </Pressable>

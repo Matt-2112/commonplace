@@ -9,6 +9,8 @@
     "jsx": "preserve",
     "allowJs": true,
     "incremental": true,
+    "declaration": false,
+    "declarationMap": false,
     "plugins": [{ "name": "next" }]
   }
 }

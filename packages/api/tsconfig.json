@@ -1,5 +1,5 @@
 {
-  "extends": "@commonplace/tsconfig/base",
+  "extends": "@commonplace/tsconfig/nextjs",
   "compilerOptions": {
     "outDir": "dist"
   },

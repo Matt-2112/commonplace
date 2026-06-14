@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { createTRPCRouter, protectedProcedure } from "../trpc.js";
+import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { followSchema, feedCursorSchema } from "@commonplace/validators/social";
 
 export const socialRouter = createTRPCRouter({
@@ -62,7 +62,17 @@ export const socialRouter = createTRPCRouter({
     const entriesById = Object.fromEntries(entries.map((e) => [e.id, e]));
 
     const items = events.map((event) => ({
-      ...event,
+      id: event.id,
+      kind: event.kind,
+      subjectId: event.subjectId,
+      subjectKind: event.subjectKind,
+      createdAt: event.createdAt,
+      actor: {
+        id: event.actor.id,
+        username: event.actor.username,
+        displayName: event.actor.displayName,
+        avatarUrl: event.actor.avatarUrl,
+      },
       subject: event.subjectKind === "entry" ? (entriesById[event.subjectId] ?? null) : null,
     }));
 

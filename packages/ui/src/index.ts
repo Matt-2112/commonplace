@@ -1,4 +1,4 @@
-export { EntryCard } from "./components/EntryCard.js";
-export { Button } from "./components/Button.js";
-export { Input } from "./components/Input.js";
-export { Avatar } from "./components/Avatar.js";
+export { EntryCard } from "./components/EntryCard";
+export { Button } from "./components/Button";
+export { Input } from "./components/Input";
+export { Avatar } from "./components/Avatar";

@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc.js";
+import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
 import { updateProfileSchema, claimUsernameSchema } from "@commonplace/validators/user";
 
 export const usersRouter = createTRPCRouter({
@@ -11,21 +11,24 @@ export const usersRouter = createTRPCRouter({
   }),
 
   byUsername: publicProcedure.input(z.object({ username: z.string() })).query(async ({ ctx, input }) => {
-    const user = await ctx.db.user.findUnique({
+    const row = await ctx.db.user.findUnique({
       where: { username: input.username },
-      select: {
-        id: true,
-        username: true,
-        displayName: true,
-        bio: true,
-        avatarUrl: true,
-        isPublic: true,
-        createdAt: true,
+      include: {
         _count: { select: { followers: true, following: true } },
       },
     });
-    if (!user || !user.isPublic) throw new TRPCError({ code: "NOT_FOUND" });
-    return user;
+    if (!row || !row.isPublic) throw new TRPCError({ code: "NOT_FOUND" });
+    return {
+      id: row.id,
+      username: row.username,
+      displayName: row.displayName,
+      bio: row.bio,
+      avatarUrl: row.avatarUrl,
+      isPublic: row.isPublic,
+      createdAt: row.createdAt,
+      followerCount: row._count.followers,
+      followingCount: row._count.following,
+    };
   }),
 
   checkUsername: publicProcedure.input(claimUsernameSchema).query(async ({ ctx, input }) => {
@@ -59,24 +62,31 @@ export const usersRouter = createTRPCRouter({
   publicList: publicProcedure
     .input(z.object({ cursor: z.string().optional(), limit: z.number().default(20) }))
     .query(async ({ ctx, input }) => {
-      const items = await ctx.db.user.findMany({
+      const rows = await ctx.db.user.findMany({
         where: { isPublic: true },
         orderBy: { createdAt: "desc" },
         take: input.limit + 1,
         cursor: input.cursor ? { id: input.cursor } : undefined,
-        select: {
-          id: true,
-          username: true,
-          displayName: true,
-          bio: true,
-          avatarUrl: true,
-          createdAt: true,
+        include: {
           _count: { select: { entries: true, followers: true } },
         },
       });
 
       let nextCursor: string | undefined;
-      if (items.length > input.limit) nextCursor = items.pop()!.id;
+      if (rows.length > input.limit) nextCursor = rows.pop()!.id;
+
+      const items = rows.map(({ id, username, displayName, bio, avatarUrl, isPublic, createdAt, _count }) => ({
+        id,
+        username,
+        displayName,
+        bio,
+        avatarUrl,
+        isPublic,
+        createdAt,
+        entryCount: _count.entries,
+        followerCount: _count.followers,
+      }));
+
       return { items, nextCursor };
     }),
 });

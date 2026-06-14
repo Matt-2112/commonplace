@@ -1,6 +1,5 @@
 "use client";
 
-import { type Metadata } from "next";
 import { trpc } from "@/lib/trpc/client";
 import { Avatar } from "@commonplace/ui";
 import Link from "next/link";
@@ -28,7 +27,7 @@ export default function ExplorePage() {
               <p className="text-sm text-gray-500">@{user.username}</p>
               {user.bio && <p className="text-sm text-gray-600 mt-1 line-clamp-2">{user.bio}</p>}
               <p className="text-xs text-gray-400 mt-1">
-                {user._count.entries} entries · {user._count.followers} followers
+                {user.entryCount} entries · {user.followerCount} followers
               </p>
             </div>
           </Link>

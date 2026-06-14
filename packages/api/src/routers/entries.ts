@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc.js";
+import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
 import {
   createEntrySchema,
   updateEntrySchema,

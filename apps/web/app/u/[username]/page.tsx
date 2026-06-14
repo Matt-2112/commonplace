@@ -37,8 +37,8 @@ export default async function PublicProfilePage({ params }: Props) {
             <p className="text-gray-500 mt-0.5">@{user.username}</p>
             {user.bio && <p className="text-gray-700 mt-2">{user.bio}</p>}
             <div className="flex gap-4 mt-3 text-sm text-gray-500">
-              <span><strong className="text-gray-900">{user._count.followers}</strong> followers</span>
-              <span><strong className="text-gray-900">{user._count.following}</strong> following</span>
+              <span><strong className="text-gray-900">{user.followerCount}</strong> followers</span>
+              <span><strong className="text-gray-900">{user.followingCount}</strong> following</span>
             </div>
           </div>
           <FollowButton userId={user.id} />
