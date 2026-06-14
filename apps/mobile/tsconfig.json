@@ -1,0 +1,7 @@
+{
+  "extends": "@commonplace/tsconfig/react-native",
+  "compilerOptions": {
+    "baseUrl": "."
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.d.ts", "expo-env.d.ts"]
+}

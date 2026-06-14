@@ -1,0 +1,131 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "fullTextIndex"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id          String   @id @default(uuid()) @db.Uuid
+  username    String   @unique
+  displayName String
+  bio         String?
+  avatarUrl   String?
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  entries         Entry[]
+  collections     Collection[]
+  dashboardLayout DashboardLayout?
+  following       Follow[]         @relation("follower")
+  followers       Follow[]         @relation("following")
+  feedEvents      FeedEvent[]
+
+  @@map("users")
+}
+
+enum EntryKind {
+  QUOTE
+  PROVERB
+  APHORISM
+  NOTE
+  LINK
+}
+
+model Entry {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content     String
+  attribution String?
+  sourceUrl   String?
+  kind        EntryKind @default(QUOTE)
+  isPublic    Boolean   @default(false)
+  tags        String[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  collections CollectionEntry[]
+
+  @@index([userId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([isPublic, createdAt(sort: Desc)])
+  @@map("entries")
+}
+
+model Collection {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  coverColor  String?
+  isPublic    Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  entries CollectionEntry[]
+
+  @@index([userId, sortOrder])
+  @@map("collections")
+}
+
+model CollectionEntry {
+  collectionId String     @db.Uuid
+  entryId      String     @db.Uuid
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  entry        Entry      @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  position     Int
+  addedAt      DateTime   @default(now())
+
+  @@id([collectionId, entryId])
+  @@index([collectionId, position])
+  @@map("collection_entries")
+}
+
+model DashboardLayout {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  layout    Json
+  updatedAt DateTime @updatedAt
+
+  @@map("dashboard_layouts")
+}
+
+model Follow {
+  followerId  String   @db.Uuid
+  followingId String   @db.Uuid
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+  @@map("follows")
+}
+
+enum FeedEventKind {
+  ENTRY_PUBLISHED
+  COLLECTION_CREATED
+}
+
+model FeedEvent {
+  id          String        @id @default(uuid()) @db.Uuid
+  actorId     String        @db.Uuid
+  actor       User          @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  kind        FeedEventKind
+  subjectId   String        @db.Uuid
+  subjectKind String
+  createdAt   DateTime      @default(now())
+
+  @@index([actorId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("feed_events")
+}

@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Commonplace",
+    "slug": "commonplace",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "commonplace",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#f5f3ff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.commonplace.mobile"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#f5f3ff"
+      },
+      "package": "app.commonplace.mobile"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

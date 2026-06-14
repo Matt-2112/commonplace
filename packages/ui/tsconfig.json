@@ -1,0 +1,7 @@
+{
+  "extends": "@commonplace/tsconfig/react-native",
+  "compilerOptions": {
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}
