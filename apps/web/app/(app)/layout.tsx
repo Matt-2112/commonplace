@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { db } from "@commonplace/db";
 
 async function SignOutButton() {
   return (
@@ -17,6 +18,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
+
+  // A DB trigger seeds a placeholder User row on signup, but the user still
+  // needs to choose a real username + display name. Until they do (onboarded =
+  // true) send them to onboarding. A missing row at all (legacy accounts) also
+  // routes there. Without a completed profile, ownership queries surface a
+  // placeholder username and the experience is broken.
+  const profile = await db.user.findUnique({
+    where: { id: user.id },
+    select: { onboarded: true },
+  });
+  if (!profile?.onboarded) redirect("/onboarding");
 
   return (
     <div className="min-h-screen flex">

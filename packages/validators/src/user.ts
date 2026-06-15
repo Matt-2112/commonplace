@@ -18,3 +18,8 @@ export const usernameSchema = z
 export const claimUsernameSchema = z.object({
   username: usernameSchema,
 });
+
+export const registerProfileSchema = z.object({
+  username: usernameSchema,
+  displayName: z.string().min(1, "Display name is required").max(100),
+});

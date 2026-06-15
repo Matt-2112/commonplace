@@ -22,6 +22,8 @@ export default function RegisterPage() {
     { enabled: username.length >= 3 },
   );
 
+  const registerProfile = trpc.users.register.useMutation();
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -31,6 +33,24 @@ export default function RegisterPage() {
 
     if (signUpError || !data.user) {
       setError(signUpError?.message ?? "Registration failed");
+      setLoading(false);
+      return;
+    }
+
+    // signUp only creates the Supabase auth row. We still need a matching
+    // Prisma User row (with username + displayName) before any entries can be
+    // created. This requires an active session, which we only have when email
+    // confirmation is disabled.
+    if (!data.session) {
+      setError("Check your email to confirm your account, then sign in to finish setting up your profile.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      await registerProfile.mutateAsync({ username, displayName });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create your profile");
       setLoading(false);
       return;
     }

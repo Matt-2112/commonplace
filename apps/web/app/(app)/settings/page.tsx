@@ -2,7 +2,88 @@
 
 import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc/client";
-import { type Metadata } from "next";
+
+function UsernameSection({ currentUsername }: { currentUsername: string }) {
+  const utils = trpc.useUtils();
+  const [username, setUsername] = useState(currentUsername);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  const isUnchanged = username === currentUsername;
+  const isValid = /^[a-z0-9_-]{3,30}$/.test(username);
+
+  const { data: usernameCheck } = trpc.users.checkUsername.useQuery(
+    { username },
+    { enabled: isValid && !isUnchanged },
+  );
+  // Unchanged = implicitly available (it's already yours).
+  const available = isUnchanged ? true : isValid ? usernameCheck?.available : undefined;
+
+  const claimUsername = trpc.users.claimUsername.useMutation({
+    onSuccess: () => {
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+      void utils.users.me.invalidate();
+    },
+    onError: (e) => setError(e.message),
+  });
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    claimUsername.mutate({ username });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-2">
+      <label className="text-sm font-medium text-gray-700" htmlFor="username">
+        Username
+      </label>
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <span className="absolute left-3 top-3 text-gray-400">@</span>
+          <input
+            id="username"
+            type="text"
+            value={username}
+            onChange={(e) => {
+              setUsername(e.target.value.toLowerCase());
+              setError(null);
+            }}
+            required
+            minLength={3}
+            maxLength={30}
+            pattern="[a-z0-9_-]+"
+            className={`w-full border rounded-xl pl-7 pr-10 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+              available === false ? "border-red-400" : "border-gray-300"
+            }`}
+          />
+          {!isUnchanged && available !== undefined && (
+            <span className="absolute right-3 top-3 text-lg">{available ? "✓" : "✗"}</span>
+          )}
+        </div>
+        <button
+          type="submit"
+          disabled={
+            isUnchanged || !isValid || available === false || claimUsername.isPending
+          }
+          className="bg-brand-600 text-white px-5 rounded-xl font-semibold hover:bg-brand-700 transition-colors disabled:opacity-50 whitespace-nowrap"
+        >
+          {saved ? "Saved!" : claimUsername.isPending ? "Saving…" : "Change"}
+        </button>
+      </div>
+      {available === false && !error && (
+        <p className="text-sm text-red-600">Username is taken</p>
+      )}
+      {username.length >= 3 && !isValid && (
+        <p className="text-sm text-red-600">
+          Only lowercase letters, numbers, underscores, and hyphens.
+        </p>
+      )}
+      {error && <p className="text-sm text-red-600">{error}</p>}
+    </form>
+  );
+}
 
 export default function SettingsPage() {
   const utils = trpc.useUtils();
@@ -35,6 +116,12 @@ export default function SettingsPage() {
   return (
     <div className="p-6 max-w-xl mx-auto">
       <h1 className="text-2xl font-serif font-bold text-gray-900 mb-6">Settings</h1>
+
+      {me && (
+        <div className="mb-8 pb-8 border-b border-gray-100">
+          <UsernameSection currentUsername={me.username} />
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-1">

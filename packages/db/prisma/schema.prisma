@@ -16,6 +16,7 @@ model User {
   bio         String?
   avatarUrl   String?
   isPublic    Boolean  @default(false)
+  onboarded   Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
